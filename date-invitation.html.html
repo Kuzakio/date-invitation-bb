@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Date Invitation 💕</title>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: white;
+  width: 360px;
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+h1 { color: #ff4f77; }
+
+input, textarea {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+}
+
+button {
+  margin-top: 12px;
+  background: #ff4f77;
+  color: white;
+  border: none;
+  padding: 12px;
+  width: 100%;
+  border-radius: 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #555;
+}
+
+.link-box {
+  margin-top: 10px;
+  background: #fff1f4;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  word-break: break-all;
+  display: none;
+}
+
+.invite-view { display: none; }
+
+.actions button {
+  width: 48%;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.heart {
+  font-size: 42px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="formView">
+  <h1>Plan Your Date 💕</h1>
+
+  <input id="name" placeholder="Her name 💖">
+  <input id="date" type="date">
+  <input id="time" type="time">
+  <input id="activity" placeholder="Dinner, movie, walk 🌙">
+  <textarea id="message" placeholder="Sweet message 💌"></textarea>
+
+  <button onclick="generateLink()">Generate Invitation Link</button>
+  <div class="link-box" id="linkBox"></div>
+</div>
+
+<div class="card invite-view" id="inviteView">
+  <div id="inviteContent">
+    <div class="heart">💖</div>
+    <h1 id="vName"></h1>
+    <p>You're invited on a date ✨</p>
+    <p>📅 <strong id="vDate"></strong></p>
+    <p>⏰ <strong id="vTime"></strong></p>
+    <p>🌙 <strong id="vActivity"></strong></p>
+    <p id="vMessage"></p>
+  </div>
+
+  <audio id="music" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+  </audio>
+
+  <button onclick="toggleMusic()">🎵 Play / Pause Music</button>
+
+  <div class="actions">
+    <button onclick="respond('YES 💕')">Accept 💖</button>
+    <button class="secondary" onclick="respond('NO 💔')">Decline 💔</button>
+  </div>
+
+  <button onclick="downloadInvite()">📸 Download Invitation</button>
+</div>
+
+<script>
+function generateLink() {
+  const params = new URLSearchParams({
+    name: name.value,
+    date: date.value,
+    time: time.value,
+    activity: activity.value,
+    message: message.value
+  });
+
+  const link = `${location.origin}${location.pathname}?${params}`;
+  linkBox.style.display = "block";
+  linkBox.innerText = link;
+}
+
+const p = new URLSearchParams(location.search);
+if (p.has("name")) {
+  formView.style.display = "none";
+  inviteView.style.display = "block";
+
+  vName.innerText = "Hey " + p.get("name") + " 💕";
+  vDate.innerText = p.get("date");
+  vTime.innerText = p.get("time");
+  vActivity.innerText = p.get("activity");
+  vMessage.innerText = p.get("message");
+}
+
+function toggleMusic() {
+  const m = document.getElementById("music");
+  m.paused ? m.play() : m.pause();
+}
+
+function respond(answer) {
+  alert("Her answer: " + answer);
+}
+
+function downloadInvite() {
+  html2canvas(document.getElementById("inviteContent")).then(canvas => {
+    const link = document.createElement("a");
+    link.download = "date-invitation.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+
+</body>
+</html>
