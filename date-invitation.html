@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Date Invitation 💕</title>
-
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<title>Date Invitation 💖</title>
 
 <style>
 body {
@@ -13,9 +11,25 @@ body {
   font-family: 'Poppins', sans-serif;
   background: linear-gradient(135deg, #ff9a9e, #fad0c4);
   min-height: 100vh;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* Floating hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(-110vh); opacity: 0; }
 }
 
 .card {
@@ -25,6 +39,7 @@ body {
   border-radius: 22px;
   box-shadow: 0 15px 40px rgba(0,0,0,0.25);
   text-align: center;
+  z-index: 10;
 }
 
 h1 { color: #ff4f77; }
@@ -53,30 +68,18 @@ button {
   background: #555;
 }
 
-.link-box {
-  margin-top: 10px;
-  background: #fff1f4;
-  padding: 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  word-break: break-all;
-  display: none;
-}
-
 .invite-view { display: none; }
-
-.actions button {
-  width: 48%;
-}
 
 .actions {
   display: flex;
   justify-content: space-between;
 }
 
-.heart {
-  font-size: 42px;
+.actions button {
+  width: 48%;
 }
+
+.hidden { display: none; }
 </style>
 </head>
 
@@ -92,35 +95,43 @@ button {
   <textarea id="message" placeholder="Sweet message 💌"></textarea>
 
   <button onclick="generateLink()">Generate Invitation Link</button>
-  <div class="link-box" id="linkBox"></div>
+  <p id="linkBox" style="font-size:12px; word-break:break-all;"></p>
 </div>
 
 <div class="card invite-view" id="inviteView">
-  <div id="inviteContent">
-    <div class="heart">💖</div>
-    <h1 id="vName"></h1>
-    <p>You're invited on a date ✨</p>
-    <p>📅 <strong id="vDate"></strong></p>
-    <p>⏰ <strong id="vTime"></strong></p>
-    <p>🌙 <strong id="vActivity"></strong></p>
-    <p id="vMessage"></p>
-  </div>
-
-  <audio id="music" loop>
-    <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
-  </audio>
-
-  <button onclick="toggleMusic()">🎵 Play / Pause Music</button>
+  <h1 id="vName"></h1>
+  <p>You're invited on a date 💖</p>
+  <p>📅 <strong id="vDate"></strong></p>
+  <p>⏰ <strong id="vTime"></strong></p>
+  <p>🌙 <strong id="vActivity"></strong></p>
+  <p id="vMessage"></p>
 
   <div class="actions">
-    <button onclick="respond('YES 💕')">Accept 💖</button>
-    <button class="secondary" onclick="respond('NO 💔')">Decline 💔</button>
+    <button onclick="sayYes()">YES 💕</button>
+    <button class="secondary" onclick="sayNo()">NO 💔</button>
   </div>
+</div>
 
-  <button onclick="downloadInvite()">📸 Download Invitation</button>
+<div class="card hidden" id="yesScreen">
+  <h1>SHE SAID YES!!! 🎉💖</h1>
+  <p>This is legally the best decision 😌</p>
+  <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" width="100%">
+  <p>Get ready for the best date ever 😻</p>
 </div>
 
 <script>
+/* Floating hearts */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = (4 + Math.random() * 4) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}, 400);
+
+/* Generate link */
 function generateLink() {
   const params = new URLSearchParams({
     name: name.value,
@@ -131,10 +142,10 @@ function generateLink() {
   });
 
   const link = `${location.origin}${location.pathname}?${params}`;
-  linkBox.style.display = "block";
   linkBox.innerText = link;
 }
 
+/* Load invite */
 const p = new URLSearchParams(location.search);
 if (p.has("name")) {
   formView.style.display = "none";
@@ -147,25 +158,29 @@ if (p.has("name")) {
   vMessage.innerText = p.get("message");
 }
 
-function toggleMusic() {
-  const m = document.getElementById("music");
-  m.paused ? m.play() : m.pause();
+/* NO button trolling */
+const noMessages = [
+  "Why you click NO? 😢",
+  "Are you sure? 🥺",
+  "Try again 😏",
+  "Oops… only YES works 💖"
+];
+let noCount = 0;
+
+function sayNo() {
+  alert(noMessages[noCount]);
+  noCount++;
+  if (noCount >= noMessages.length) {
+    sayYes();
+  }
 }
 
-function respond(answer) {
-  alert("Her answer: " + answer);
-}
-
-function downloadInvite() {
-  html2canvas(document.getElementById("inviteContent")).then(canvas => {
-    const link = document.createElement("a");
-    link.download = "date-invitation.png";
-    link.href = canvas.toDataURL();
-    link.click();
-  });
+/* YES celebration */
+function sayYes() {
+  inviteView.style.display = "none";
+  yesScreen.classList.remove("hidden");
 }
 </script>
 
 </body>
 </html>
-
